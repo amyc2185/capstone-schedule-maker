@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Schedule Maker</title>
+  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css?family=DM+Sans" rel="stylesheet">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <div class="container">
+
+    <div class="initial-section">
+      <div class="info-box">
+        <h3>Schedule Maker</h3>
+        <p>
+          Welcome to Schedule Maker! This tool creates organized, realistic, and 
+          personalized schedules for up to two weeks. Select a date to begin, then 
+          add in your tasks, activities, and deadlines. Double-click any date to 
+          view its schedule.
+        </p>
+        <p>
+          Schedules will display with the default hours of 7:00 AM to 11:00 PM. This
+          can be changed using "Edit Schedule Hours" in the calendar display.
+        </p>
+      </div>
+
+      <div class="side-panel-column">
+        <div class="storage-box">
+          <h3>Data</h3>
+          <div class="storage-actions">
+            <button type="button" class="storage-button" onclick="savePlannerData()">Save Data</button>
+            <button type="button" class="storage-button" onclick="loadPlannerData()">Load Data</button>
+          </div>
+        </div>
+
+        <div class="storage-box credit-box">
+          <p>Made by Amy Chen</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="schedule-display" id="scheduleContainer">
+
+      <div class="calendar-section">
+        <div class="calendar-header">
+          <h3>Calendar Display</h3>
+          <button type="button" class="edit-times-toggle" onclick="openScheduleEditor()">Edit Schedule Hours</button>
+        </div>
+
+        <div class="edit-times-panel hidden" id="editTimesPanel">
+          <button type="button" class="close-panel-button" onclick="closeScheduleEditor()" aria-label="Close edit schedule times panel">x</button>
+          <h3>Edit Schedule Hours</h3>
+          <p id="scheduleEditorDateLabel">Select a date to edit its schedule hours.</p>
+
+          <form id="scheduleEditorForm">
+            <label>
+              <span>Start Time:</span>
+              <input type="time" id="scheduleStartTime" value="07:00">
+            </label>
+            <label>
+              <span>End Time:</span>
+              <input type="time" id="scheduleEndTime" value="23:00">
+            </label>
+
+            <div class="apply-options">
+              <label class="checkbox-option">
+                <input type="checkbox" class="schedule-apply-option" id="applyWeekly">
+                <span>Apply weekly</span>
+              </label>
+              <label class="checkbox-option">
+                <input type="checkbox" class="schedule-apply-option" id="applyWeekdays">
+                <span>Apply to all weekdays</span>
+              </label>
+              <label class="checkbox-option">
+                <input type="checkbox" class="schedule-apply-option" id="applyAllDays">
+                <span>Apply to all days</span>
+              </label>
+            </div>
+
+            <button type="button" onclick="saveScheduleTimes()">Save Schedule Hours</button>
+          </form>
+        </div>
+
+        <div class="weekday-row">
+          <div>Sunday</div>
+          <div>Monday</div>
+          <div>Tuesday</div>
+          <div>Wednesday</div>
+          <div>Thursday</div>
+          <div>Friday</div>
+          <div>Saturday</div>
+        </div>
+        <div class="calendar-grid" id="calendarGrid"></div>
+      </div>
+
+      <div class="blue-box" id="taskInput">
+        <div class="task-container">
+          <div class="green-box input-panel">
+            <h3>Add Tasks and Scheduled Activities</h3>
+            <form id="taskForm">
+              <label>
+                <span>Type:</span>
+                <select id="taskType" onchange="toggleInputFields()">
+                  <option value="task">Task</option>
+                  <option value="activity">Scheduled Activity</option>
+                </select>
+              </label>
+
+              <div id="taskFields">
+                <label>
+                  <span>Name:</span>
+                  <input type="text" id="taskName">
+                </label>
+                <label>
+                  <span>Minutes:</span>
+                  <input type="number" id="taskDuration">
+                </label>
+              </div>
+
+              <div id="activityFields" style="display:none;">
+                <label>
+                  <span>Name:</span>
+                  <input type="text" id="activityName">
+                </label>
+                <label>
+                  <span>Start Time:</span>
+                  <input type="time" id="activityStart">
+                </label>
+                <label>
+                  <span>End Time:</span>
+                  <input type="time" id="activityEnd">
+                </label>
+                <label class="checkbox-label">
+                  <span>Repeat Weekly:</span>
+                  <input type="checkbox" id="repeatWeekly">
+                </label>
+              </div>
+
+              <button type="button" onclick="addTask()">Add</button>
+            </form>
+          </div>
+
+          <div class="green-box input-panel">
+            <h3>Add Deadlines</h3>
+            <form id="dueDateForm">
+              <label>
+                <span>Task:</span>
+                <select id="dueDateTaskSelect"></select>
+              </label>
+
+              <button type="button" onclick="addDueDate()">Submit</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="schedule-modal-overlay hidden" id="scheduleModalOverlay" onclick="handleScheduleOverlayClick(event)">
+      <div class="schedule-modal" id="scheduleModal">
+        <button type="button" class="close-panel-button schedule-modal-close" onclick="closeScheduleModal()" aria-label="Close schedule">x</button>
+        <h3 id="selectedDateLabel">Schedule</h3>
+        <div id="unscheduledNotice" style="display:none;"></div>
+
+        <div class="schedule-timeline">
+          <div class="hour-labels" id="hourLabels"></div>
+          <div class="schedule-layer" id="scheduleOutput"></div>
+        </div>
+
+        <div class="modal-lists">
+          <div class="tasks-list" id="tasksListDisplay">
+            <h3>Tasks List</h3>
+            <div id="tasksList"></div>
+          </div>
+
+          <div class="activities-list" id="activitiesListDisplay">
+            <h3>Scheduled Activities List</h3>
+            <div id="activitiesList"></div>
+          </div>
+
+          <div class="deadlines-list-panel" id="deadlinesListDisplay">
+            <h3>Deadlines List</h3>
+            <div class="deadlines-list" id="deadlinesList"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="floating-tooltip hidden" id="floatingTooltip"></div>
+
+  </div>
+</body>
+</html>
